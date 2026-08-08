@@ -2,7 +2,7 @@ import os
 import sys
 from pathlib import Path
 
-APP_NAME = "WhatItMeans"
+APP_NAME = "whims"
 
 def get_app_data_dir() -> Path:
     """Returns the path to the application data directory."""

@@ -1,5 +1,7 @@
 import sys
 import threading
+import ctypes
+import platform
 from PIL import Image, ImageDraw
 import pystray
 from pystray import MenuItem as item
@@ -10,6 +12,13 @@ from .clipboard import get_selected_text
 from .popup import DefinitionPopup
 from .hotkeys import HotkeyManager
 from . import startup
+
+# Fix High DPI blurriness on Windows
+if platform.system() == "Windows":
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception as e:
+        log.warning(f"Could not set DPI awareness: {e}")
 
 class App:
     def __init__(self) -> None:
@@ -22,13 +31,12 @@ class App:
         """Generates a simple W icon for the tray."""
         image = Image.new('RGB', (64, 64), color=(30, 30, 30))
         draw = ImageDraw.Draw(image)
-        # Draw a simple W shape to avoid needing a custom font for the icon
         points = [(15, 15), (25, 50), (32, 35), (39, 50), (49, 15)]
         draw.line(points, fill=(255, 255, 255), width=4, joint="curve")
         return image
         
     def _on_hotkey(self) -> None:
-        """Callback when Ctrl+Shift+D is pressed."""
+        """Callback when Ctrl+Shift+D is pressed. Runs in a background thread."""
         try:
             word = get_selected_text()
             if not word:
@@ -37,14 +45,11 @@ class App:
             definition = self.dict_service.lookup(word)
             
             # Find mouse coordinates
-            import tkinter as tk
-            temp_root = tk.Tk()
-            temp_root.withdraw()
-            x = temp_root.winfo_pointerx()
-            y = temp_root.winfo_pointery()
-            temp_root.destroy()
+            x = self.popup.root.winfo_pointerx()
+            y = self.popup.root.winfo_pointery()
             
-            self.popup.show(word, definition, x, y)
+            # Delegate UI updates to the main thread
+            self.popup.root.after(0, self.popup.show, word, definition, x, y)
         except Exception as e:
             log.error(f"Error handling hotkey: {e}")
             
@@ -56,7 +61,7 @@ class App:
             
     def _create_menu(self) -> pystray.Menu:
         return pystray.Menu(
-            item('WhatItMeans', lambda: None, enabled=False),
+            item('Whims', lambda: None, enabled=False),
             pystray.Menu.SEPARATOR,
             item(
                 'Run on Startup', 
@@ -67,30 +72,32 @@ class App:
         )
         
     def start(self) -> None:
-        log.info("Starting WhatItMeans...")
+        log.info("Starting Whims...")
         
-        # Ensure dictionary is ready (downloads if needed)
         try:
             self.dict_service.ensure_ready()
         except Exception as e:
             log.critical(f"Failed to initialize dictionary: {e}")
             sys.exit(1)
             
-        # Register hotkeys
         self.hotkeys.register("ctrl+shift+d", self._on_hotkey)
         
-        # Setup tray icon
-        self.icon = pystray.Icon("WhatItMeans", self._generate_icon(), "WhatItMeans", self._create_menu())
+        self.icon = pystray.Icon("whims", self._generate_icon(), "Whims", self._create_menu())
         
-        log.info("Application is running.")
-        # This blocks the main thread until the icon is stopped
-        self.icon.run()
+        # Run pystray in a background thread
+        threading.Thread(target=self.icon.run, daemon=True).start()
+        
+        log.info("Application is running. Main loop starting.")
+        # Block the main thread with Tkinter mainloop
+        self.popup.root.mainloop()
         
     def exit_app(self, icon=None, item=None) -> None:
-        log.info("Exiting WhatItMeans...")
+        log.info("Exiting Whims...")
         self.hotkeys.unregister_all()
         if self.icon:
             self.icon.stop()
+        # Ensure Tkinter loop exits
+        self.popup.root.quit()
 
 def main() -> None:
     app = App()

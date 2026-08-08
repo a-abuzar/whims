@@ -11,7 +11,7 @@ def build():
         "--noconfirm",
         "--onefile",
         "--windowed",       # No console
-        "--name", "WhatItMeans",
+        "--name", "Whims",
         "--clean",
         "--paths", "src",
         "run.py"

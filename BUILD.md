@@ -17,7 +17,7 @@ This project is built using Python 3.12+ and `uv` for dependency management.
    ```bash
    python build.py
    ```
-4. The standalone executable will be created at `dist/WhatItMeans.exe`.
+4. The standalone executable will be created at `dist/whims.exe`.
 
 ## Technical & Security Notes
 - The PyInstaller command uses `--windowed` to ensure no console flashes when launching.

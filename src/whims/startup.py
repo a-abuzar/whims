@@ -7,7 +7,7 @@ def get_startup_folder() -> Path:
     return Path(os.path.expandvars(r"%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"))
 
 def get_shortcut_path() -> Path:
-    return get_startup_folder() / "WhatItMeans.url"
+    return get_startup_folder() / "whims.url"
 
 def add_to_startup() -> None:
     """Adds a basic shortcut (.url file) to the startup folder."""

@@ -1,9 +1,9 @@
-# WhatItMeans
+# whims
 
 An offline-first Windows dictionary lookup tool.
 
 ## Overview
-WhatItMeans is a lightweight system tray application that runs quietly in the background. Whenever you highlight an English word in *any* Windows application and press `Ctrl + Shift + D`, WhatItMeans will instantly show the definition in a clean, borderless popup right at your mouse cursor.
+whims is a lightweight system tray application that runs quietly in the background. Whenever you highlight an English word in *any* Windows application and press `Ctrl + Shift + D`, whims will instantly show the definition in a clean, borderless popup right at your mouse cursor.
 
 ## Features
 - **Global Hotkey**: Works in any app (browsers, Word, Notepad, IDEs).
