@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['run.py'],
+    ['src\\whims\\main.py'],
     pathex=['src'],
     binaries=[],
     datas=[],

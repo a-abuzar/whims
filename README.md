@@ -1,21 +1,59 @@
-# whims
+# Whims (What It Means)
 
-An offline-first Windows dictionary lookup tool.
+Whims is a Python application that acts as a quick-access dictionary. It allows users to quickly look up the meanings of words using a hotkey combination, featuring a system tray icon, clipboard monitoring, and a modern GUI built with CustomTkinter.
 
-## Overview
-whims is a lightweight system tray application that runs quietly in the background. Whenever you highlight an English word in *any* Windows application and press `Ctrl + Shift + D`, whims will instantly show the definition in a clean, borderless popup right at your mouse cursor.
+## Project Structure
 
-## Features
-- **Global Hotkey**: Works in any app (browsers, Word, Notepad, IDEs).
-- **100% Offline**: After the very first launch, all lookups are performed entirely offline.
-- **Privacy First**: Zero telemetry, no logging of user clipboards, no analytics.
-- **Unobtrusive**: Instantly disappears when you click away or press Escape.
+```
+whims/
+├── docs/                 # Documentation (product, tech stack, workflows)
+├── src/
+│   └── whims/            # Main application source code
+│       ├── main.py       # Application entry point
+│       ├── config.py     # Application configuration
+│       ├── dictionary.py # Dictionary API integration
+│       ├── popup.py      # CustomTkinter GUI popup
+│       ├── hotkeys.py    # Global hotkey listener
+│       └── ...
+├── tests/                # Unit tests
+├── dist/                 # Compiled executable output directory
+├── pyproject.toml        # Project metadata and dependencies
+└── build.py              # Script to build the executable using PyInstaller
+```
 
-## Installation
-See [INSTALL.md](INSTALL.md) for detailed installation instructions.
+## Setup Instructions
 
-## Building from Source
-See [BUILD.md](BUILD.md) to compile this into a standalone executable.
+This project uses `uv` for dependency management.
 
-## Uninstallation
-See [INSTALL.md](INSTALL.md) for the complete removal guide.
+1. **Install uv**: If you haven't already, install [uv](https://github.com/astral-sh/uv).
+2. **Install dependencies**:
+   ```bash
+   uv sync
+   ```
+3. **Run the application**:
+   ```bash
+   uv run whims
+   ```
+   *(Or run it directly from the source: `uv run python src/whims/main.py`)*
+
+## How to Build the Executable (.exe)
+
+To build a standalone Windows executable, we use PyInstaller via the provided `build.py` script.
+
+1. Ensure all dependencies (including `pyinstaller` from the `dev` group) are installed:
+   ```bash
+   uv sync
+   ```
+2. Run the build script:
+   ```bash
+   uv run python build.py
+   ```
+3. Once the build completes, the executable will be available in the **`dist/`** directory. You can run `dist/Whims.exe` without needing a Python environment.
+
+## Tests
+
+To run the unit tests, use `pytest`:
+
+```bash
+uv run pytest
+```

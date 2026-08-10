@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-whatitmeans = "whatitmeans:main"
+whims = "whims.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]

@@ -7,14 +7,14 @@ def build():
     os.chdir(project_root)
     
     command = [
-        "uv", "run", "pyinstaller",
+        "uv", "run", "python", "-m", "PyInstaller",
         "--noconfirm",
         "--onefile",
         "--windowed",       # No console
         "--name", "Whims",
         "--clean",
         "--paths", "src",
-        "run.py"
+        "src/whims/main.py"
     ]
     
     print("Running PyInstaller...")
