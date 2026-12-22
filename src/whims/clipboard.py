@@ -1,42 +1,84 @@
+"""Safe selected-text capture that avoids clobbering images or firing Ctrl+Shift+C."""
+
+from __future__ import annotations
+
+import threading
 import time
+
 import keyboard
 import pyperclip
+
 from .logger import log
+from .win_platform import get_clipboard_sequence_number, release_modifier_keys
 
-def get_selected_text() -> str:
+_CLIPBOARD_LOCK = threading.Lock()
+
+
+def get_selected_text(timeout_s: float = 0.28) -> str:
+    """Copy currently selected text safely and restore the previous clipboard text.
+
+    On Windows, uses GetClipboardSequenceNumber() to detect whether Ctrl+C actually
+    updated the clipboard — preventing non-text clipboard contents (images, files)
+    from being erased when nothing is selected.
     """
-    Saves the current clipboard, simulates Ctrl+C, reads the new clipboard,
-    restores the original clipboard, and returns the newly copied text.
-    Returns an empty string if no text was copied.
-    """
-    original_clipboard = ""
-    try:
-        original_clipboard = pyperclip.paste()
-    except Exception as e:
-        log.warning(f"Failed to read original clipboard: {e}")
+    with _CLIPBOARD_LOCK:
+        original_clipboard: str | None = None
+        try:
+            original_clipboard = pyperclip.paste()
+        except (pyperclip.PyperclipException, OSError) as exc:
+            log.warning(f"Failed to read original clipboard: {exc}")
 
-    # Clear clipboard momentarily to detect if new text was copied
-    try:
-        pyperclip.copy("")
-    except Exception as e:
-        log.warning(f"Failed to clear clipboard: {e}")
+        seq_before = get_clipboard_sequence_number()
+        use_seq = seq_before is not None
 
-    # Simulate Ctrl+C
-    keyboard.send("ctrl+c")
-    
-    # Wait for the clipboard to update
-    time.sleep(0.05)
-    
-    selected_text = ""
-    try:
-        selected_text = pyperclip.paste()
-    except Exception as e:
-        log.warning(f"Failed to read new clipboard text: {e}")
-        
-    # Restore original clipboard
-    try:
-        pyperclip.copy(original_clipboard)
-    except Exception as e:
-        log.warning(f"Failed to restore original clipboard: {e}")
-        
-    return selected_text.strip()
+        if not use_seq:
+            try:
+                pyperclip.copy("")
+            except (pyperclip.PyperclipException, OSError) as exc:
+                log.warning(f"Failed to clear clipboard: {exc}")
+
+        # Release Shift/Alt before dispatching Ctrl+C so browsers don't open DevTools (Ctrl+Shift+C)
+        release_modifier_keys()
+        time.sleep(0.025)
+        try:
+            keyboard.send("ctrl+c")
+        except (OSError, ValueError, RuntimeError) as exc:
+            log.warning(f"Failed to send copy shortcut: {exc}")
+            return ""
+
+        selected_text = ""
+        if use_seq:
+            deadline = time.monotonic() + timeout_s
+            changed = False
+            while time.monotonic() < deadline:
+                time.sleep(0.015)
+                seq_now = get_clipboard_sequence_number()
+                if seq_now is not None and seq_now != seq_before:
+                    changed = True
+                    break
+            if not changed:
+                return ""
+            try:
+                selected_text = pyperclip.paste() or ""
+            except (pyperclip.PyperclipException, OSError) as exc:
+                log.warning(f"Failed to read new clipboard text: {exc}")
+                return ""
+            # Restore original text only if we actually mutated the clipboard
+            if original_clipboard is not None:
+                try:
+                    pyperclip.copy(original_clipboard)
+                except (pyperclip.PyperclipException, OSError) as exc:
+                    log.warning(f"Failed to restore original clipboard: {exc}")
+        else:
+            time.sleep(0.05)
+            try:
+                selected_text = pyperclip.paste() or ""
+            except (pyperclip.PyperclipException, OSError) as exc:
+                log.warning(f"Failed to read new clipboard text: {exc}")
+            if original_clipboard is not None:
+                try:
+                    pyperclip.copy(original_clipboard)
+                except (pyperclip.PyperclipException, OSError) as exc:
+                    log.warning(f"Failed to restore original clipboard: {exc}")
+
+        return selected_text.strip()
