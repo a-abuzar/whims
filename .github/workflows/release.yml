@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build and publish (e.g. v2.0.0)"
+        description: "Release tag to build and publish (e.g. v2.1.1)"
         required: true
         type: string
 
@@ -19,6 +19,7 @@ jobs:
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      UV_PYTHON: "3.13"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -36,21 +37,53 @@ jobs:
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
 
+      - name: Set up Python 3.13 (disk-based Tcl/Tk 8.6 for PyInstaller)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          architecture: "x64"
+
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
 
+      - name: Verify Tcl/Tk data directory is on disk
+        shell: pwsh
+        run: |
+          python -c "import pathlib, tkinter; lib = tkinter.Tcl().eval('info library'); print('Tcl library:', lib); assert not lib.startswith('//zipfs:'), f'Unsupported zipfs Tcl: {lib}'; assert pathlib.Path(lib).is_dir(), f'Missing Tcl dir: {lib}'"
+
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --no-managed-python
 
       - name: Run lint & unit tests
         run: |
-          uv run ruff check src tests assets build.py launch.py
-          uv run pytest -v
+          uv run --no-sync ruff check src tests assets build.py launch.py
+          uv run --no-sync pytest -v
 
       - name: Build standalone Whims.exe
-        run: uv run python build.py
+        run: uv run --no-sync python build.py
+
+      - name: Smoke-test frozen Whims.exe (must launch without crash)
+        shell: pwsh
+        run: |
+          $logPath = Join-Path $env:LOCALAPPDATA "whims\logs\whims.log"
+          if (Test-Path $logPath) { Remove-Item $logPath -Force }
+          $proc = Start-Process -FilePath "$PWD\dist\Whims.exe" -ArgumentList "--minimized" -PassThru
+          Start-Sleep -Seconds 6
+          if ($proc.HasExited) {
+            if (Test-Path $logPath) { Get-Content $logPath }
+            throw "Frozen Whims.exe crashed on startup with exit code $($proc.ExitCode)"
+          }
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          Get-Process -Name Whims -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 1
+          if (-not (Test-Path $logPath)) { throw "Expected startup log not created at $logPath" }
+          $logText = Get-Content $logPath -Raw
+          Write-Output $logText
+          if ($logText -notmatch "Whims is running") {
+            throw "Whims.exe did not reach main UI loop!"
+          }
 
       - name: Ensure Inno Setup is installed
         shell: pwsh

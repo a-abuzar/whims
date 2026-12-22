@@ -7,6 +7,18 @@ import sys
 from pathlib import Path
 
 
+def _assert_disk_tcltk() -> None:
+    """Abort early if the active Python uses zipfs Tcl/Tk that PyInstaller cannot bundle."""
+    probe = (
+        "import pathlib, tkinter; "
+        "lib = tkinter.Tcl().eval('info library'); "
+        "assert not lib.startswith('//zipfs:'), f'Unsupported zipfs Tcl library: {lib}'; "
+        "assert pathlib.Path(lib).is_dir(), f'Tcl library directory missing: {lib}'; "
+        "print(f'Verified disk Tcl library: {lib}')"
+    )
+    subprocess.run([sys.executable, "-c", probe], check=True)
+
+
 def build() -> None:
     root = Path(__file__).resolve().parent
     assets_dir = root / "assets"
@@ -15,10 +27,10 @@ def build() -> None:
     if not icon_path.exists():
         subprocess.run([sys.executable, str(assets_dir / "generate_assets.py")], check=True)
 
+    _assert_disk_tcltk()
+
     command = [
-        "uv",
-        "run",
-        "python",
+        sys.executable,
         "-m",
         "PyInstaller",
         "--noconfirm",

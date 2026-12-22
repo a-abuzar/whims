@@ -12,7 +12,7 @@
 
 **A compact, black-and-white liquid-glass dictionary for Windows.**
 
-### [⬇ Download Whims for Windows (v2.1.0)](https://github.com/a-abuzar/whims/releases/latest)
+### [⬇ Download Whims for Windows (v2.1.1)](https://github.com/a-abuzar/whims/releases/latest)
 *No Python. No terminal. Just install, highlight any word, and press `Ctrl + Shift + D`.*
 
 [Download](#-download--install) · [What It Does](#-what-it-does) · [Shortcuts](#-shortcuts) · [Privacy](#-privacy) · [For Developers](#-for-developers)
@@ -27,10 +27,10 @@ Get the latest release from **[GitHub Releases](https://github.com/a-abuzar/whim
 
 | Package | Best For | Link |
 | :--- | :--- | :--- |
-| **`Whims-Setup-v2.1.0.exe`** *(Recommended)* | Per-user Windows installer with Start Menu shortcut, optional Desktop icon, optional launch-at-startup, and clean uninstaller | [Download Installer](https://github.com/a-abuzar/whims/releases/download/v2.1.0/Whims-Setup-v2.1.0.exe) |
-| **`Whims-v2.1.0-portable-x64.exe`** | Single-file portable app — place anywhere and double-click | [Download Portable EXE](https://github.com/a-abuzar/whims/releases/download/v2.1.0/Whims-v2.1.0-portable-x64.exe) |
-| **`Whims-v2.1.0-windows-x64.zip`** | Portable archive with `Whims.exe`, icon, `README.md`, and `LICENSE` | [Download Portable ZIP](https://github.com/a-abuzar/whims/releases/download/v2.1.0/Whims-v2.1.0-windows-x64.zip) |
-| **`SHA256SUMS.txt`** | SHA-256 verification checksums | [View Checksums](https://github.com/a-abuzar/whims/releases/download/v2.1.0/SHA256SUMS.txt) |
+| **`Whims-Setup-v2.1.1.exe`** *(Recommended)* | Per-user Windows installer with Start Menu shortcut, optional Desktop icon, optional launch-at-startup, and clean uninstaller | [Download Installer](https://github.com/a-abuzar/whims/releases/download/v2.1.1/Whims-Setup-v2.1.1.exe) |
+| **`Whims-v2.1.1-portable-x64.exe`** | Single-file portable app — place anywhere and double-click | [Download Portable EXE](https://github.com/a-abuzar/whims/releases/download/v2.1.1/Whims-v2.1.1-portable-x64.exe) |
+| **`Whims-v2.1.1-windows-x64.zip`** | Portable archive with `Whims.exe`, icon, `README.md`, and `LICENSE` | [Download Portable ZIP](https://github.com/a-abuzar/whims/releases/download/v2.1.1/Whims-v2.1.1-windows-x64.zip) |
+| **`SHA256SUMS.txt`** | SHA-256 verification checksums | [View Checksums](https://github.com/a-abuzar/whims/releases/download/v2.1.1/SHA256SUMS.txt) |
 
 > **First launch note:** Because Whims is an unsigned open-source release, Windows SmartScreen may show *"Windows protected your PC."* Click **More info → Run anyway** (and verify hashes with `SHA256SUMS.txt` if desired).
 
