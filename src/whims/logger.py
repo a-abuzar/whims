@@ -1,27 +1,36 @@
+"""Sanitized rotating file logger (never logs user words or clipboard contents)."""
+
+from __future__ import annotations
+
 import logging
 from logging.handlers import RotatingFileHandler
-from pathlib import Path
+
 from .config import get_log_dir
 
+
 def setup_logger() -> logging.Logger:
-    """
-    Sets up a sanitized rotating file logger.
-    Logs are strictly limited to diagnostics, no user data (clipboard, definitions) is logged.
-    """
+    """Configure and return the application diagnostic logger."""
     logger = logging.getLogger("whims")
     logger.setLevel(logging.INFO)
-    
-    # Avoid adding handlers multiple times if setup is called again
+
     if not logger.handlers:
-        log_file = get_log_dir() / "whims.log"
-        
-        # 5 MB max per file, 3 backups
-        handler = RotatingFileHandler(log_file, maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8")
-        formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(module)s - %(message)s")
-        handler.setFormatter(formatter)
-        
-        logger.addHandler(handler)
-        
+        try:
+            log_file = get_log_dir() / "whims.log"
+            handler = RotatingFileHandler(
+                log_file,
+                maxBytes=5 * 1024 * 1024,
+                backupCount=3,
+                encoding="utf-8",
+            )
+            formatter = logging.Formatter(
+                "%(asctime)s - %(levelname)s - %(module)s - %(message)s"
+            )
+            handler.setFormatter(formatter)
+            logger.addHandler(handler)
+        except OSError:
+            logger.addHandler(logging.NullHandler())
+
     return logger
+
 
 log = setup_logger()
