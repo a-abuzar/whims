@@ -1,19 +1,23 @@
 # Installation Guide — Whims v2.0
 
-## Option 1: Standalone Executable (`Whims.exe`)
-1. Download `Whims.exe` from GitHub Releases (or build it via [BUILD.md](BUILD.md)).
-2. Move it to a permanent location such as `%LOCALAPPDATA%\Programs\Whims\`.
-3. Double-click `Whims.exe` — **Whims Studio** opens and the **W** icon appears in your system tray.
-4. *(Optional)* Toggle **Run on Startup** in the tray menu or **Settings → System & About** to launch minimized automatically on Windows sign-in.
+No Python or developer tools are needed to install Whims on Windows.
 
-## Option 2: Run from Source with `uv`
-```bash
-uv sync
-uv run whims
-```
+## Recommended: Windows Setup Installer
+1. Download **`Whims-Setup-v2.0.0.exe`** from [GitHub Releases](https://github.com/a-abuzar/whims/releases/latest).
+2. Double-click the installer (if SmartScreen appears, choose **More info → Run anyway**).
+3. Complete the quick per-user setup (no administrator prompt required).
+   - Optional checkboxes let you add a **Desktop shortcut** and **Launch minimized when Windows starts**.
+4. Whims launches **Whims Studio** and adds the **W** icon to your system tray.
+
+## Alternative: Portable Edition
+- Download **`Whims-v2.0.0-portable-x64.exe`** (single file) or **`Whims-v2.0.0-windows-x64.zip`**.
+- Place it in any folder and double-click `Whims.exe`.
+- Verify integrity anytime using **`SHA256SUMS.txt`** from the release page:
+  ```powershell
+  Get-FileHash .\Whims-Setup-v2.0.0.exe -Algorithm SHA256
+  ```
 
 ## Uninstallation
-1. Right-click the Whims tray icon and click **Exit Whims**.
-2. Disable **Run on Startup** (or remove the `Whims` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` and any legacy `whims.url` in `shell:startup`).
-3. Delete `Whims.exe`.
-4. Delete local data (database, cached audio, WordNet corpus, and logs) at `%LOCALAPPDATA%\whims\`.
+- **Installer edition**: Open **Windows Settings → Apps → Installed apps → Whims → Uninstall**. (This cleanly removes the executable, shortcuts, and Windows startup entry.)
+- **Portable edition**: Right-click the tray icon → **Exit Whims**, disable **Run on Startup** if enabled, and delete `Whims.exe`.
+- **Optional — delete personal data**: Remove `%LOCALAPPDATA%\whims\` to delete your saved Vault, history, cached audio, WordNet corpus, and logs.

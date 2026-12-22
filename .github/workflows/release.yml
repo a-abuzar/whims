@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v2.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "${{ inputs.tag }}"
+          } else {
+            "${{ github.ref_name }}"
+          }
+          $version = $tag.TrimStart("v")
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run lint & unit tests
+        run: |
+          uv run ruff check src tests assets build.py launch.py
+          uv run pytest -v
+
+      - name: Build standalone Whims.exe
+        run: uv run python build.py
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Package Windows installer, portable exe, zip & SHA256SUMS
+        shell: pwsh
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $releaseDir = "dist\release"
+          New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+
+          # 1. Windows Setup Installer (.exe)
+          & $iscc "/DAppVersion=$version" "installer\whims.iss"
+
+          # 2. Portable single-file EXE
+          Copy-Item "dist\Whims.exe" "$releaseDir\Whims-v$version-portable-x64.exe" -Force
+
+          # 3. Portable ZIP archive
+          $stage = "dist\portable_stage\Whims"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "dist\Whims.exe", "README.md", "LICENSE", "assets\whims.ico" $stage -Force
+          Compress-Archive -Path "$stage\*" -DestinationPath "$releaseDir\Whims-v$version-windows-x64.zip" -Force
+
+          # 4. SHA256 checksums
+          $files = Get-ChildItem $releaseDir -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object Name
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($f.Name)"
+          }
+          $lines | Set-Content -Path "$releaseDir\SHA256SUMS.txt" -Encoding ascii
+          Get-ChildItem $releaseDir | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          $files = (Get-ChildItem "dist\release" -File).FullName
+          $exists = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "Whims $tag" --generate-notes
+          }

@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest an improvement, theme, or dictionary feature for Whims
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to see?
+      placeholder: Describe the feature or workflow you want Whims to support.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+    validations:
+      required: false
