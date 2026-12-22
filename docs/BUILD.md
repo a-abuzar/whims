@@ -1,25 +1,25 @@
-# Build Guide
-
-This project is built using Python 3.12+ and `uv` for dependency management.
+# Build Guide — Whims v2.0
 
 ## Prerequisites
-- Windows 10/11
-- Python 3.12+
-- `pip install uv`
+- Windows 10 or Windows 11
+- Python 3.14+
+- [`uv`](https://github.com/astral-sh/uv)
 
-## Build Steps
-1. Open a terminal in the project root directory.
-2. Ensure dependencies are installed:
+## Steps
+1. Install dependencies (including PyInstaller from the dev group):
    ```bash
    uv sync
    ```
-3. Run the automated build script:
+2. *(Optional)* Regenerate brand icons if you edited `src/whims/brand.py`:
    ```bash
-   python build.py
+   uv run python assets/generate_assets.py
    ```
-4. The standalone executable will be created at `dist/whims.exe`.
+3. Build the standalone Windows executable:
+   ```bash
+   uv run python build.py
+   ```
+4. Find the compiled executable at `dist/Whims.exe`.
 
-## Technical & Security Notes
-- The PyInstaller command uses `--windowed` to ensure no console flashes when launching.
-- The build process requires no admin privileges.
-- We strictly avoid the use of `eval`, `exec`, and standard Python `pickle` modules within the application code to minimize remote execution surfaces.
+## Notes
+- Builds use `--windowed` (no flashing console), `--icon assets/whims.ico`, and bundle `assets/` plus `customtkinter` data files.
+- `build/` and `dist/` are intentionally gitignored so repository clones stay fast and lightweight.

@@ -1,21 +1,19 @@
-# Workflow
+# Engineering Workflow
 
-## Development Methodology
-- Follow **karpathy-guidelines**: surgical changes, simplicity first, do not over-engineer.
-- Apply **security-auditor** principles: zero remote execution, zero user input execution, validate local dictionary files.
+## Principles
+- Surgical, modular architecture with strict separation between platform (`win_platform`, `clipboard`, `hotkeys`), data (`models`, `storage`, `curated`, `dictionary`, `audio`), and presentation (`theme`, `brand`, `popup`, `studio`).
+- Never call Tk/CustomTkinter methods from background threads; always dispatch via `root.after(0, ...)`.
+- Security & privacy first: parameterized SQLite queries, HTTPS audio host allowlist, response byte limits, sanitized logs, ignored password-manager apps, and zero `eval`/`exec`/`pickle`.
 
-## Git Workflow
-- Make focused, atomic commits.
+## Checks Before Commit
+```bash
+uv run ruff check src tests assets build.py
+uv run pytest -v
+```
 
-## Testing & Quality Assurance
-- **Unit Tests**: Achieved via `pytest`. Must run and pass before creating a build.
-- **Code Linting/Formatting**: Achieved via `ruff` checks and format before commit.
-- **Test Scopes**: 
-  - Clipboard (saving state, simulating keys, restoring).
-  - Dictionary Lookup (case variations, missing words).
-  - Popup Logic (borderless initialization, focus events).
-
-## Release Procedure
-1. Run all tests.
-2. Build executable via PyInstaller script (`build.py`).
-3. Verify standalone executable manually.
+## Release Steps
+1. Ensure tests and linter pass cleanly.
+2. Regenerate assets if brand geometry changed (`uv run python assets/generate_assets.py`).
+3. Build standalone executable (`uv run python build.py`).
+4. Verify `dist/Whims.exe` launches, displays the tray icon and Studio, handles `Ctrl + Shift + D`, and exits cleanly.
+5. Attach `dist/Whims.exe` to a GitHub Release rather than committing binaries to git.

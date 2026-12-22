@@ -1,22 +1,13 @@
-# whims
+# Product Overview — Whims v2.0
 
-An offline-first Windows system tray application that displays the definition of any highlighted English word when the user presses `Ctrl + Shift + D`.
+**Whims** is an offline-first Windows dictionary & curated vocabulary studio that keeps readers, writers, students, and engineers in deep flow.
 
 ## Problem & Solution
-Users often need to look up word definitions while reading documents, browsing the web, or writing text. Switching to a browser or dictionary app breaks focus. "whims" solves this by providing a global hotkey that captures the selected text and instantly shows its definition in an unobtrusive, always-on-top popup at the mouse cursor.
+Switching to a browser tab just to verify a word breaks focus. Existing tray tooltips are often plain, outdated, and forgettable. Whims solves both:
+1. **Instant Flow**: Highlight any word in any Windows app and press `Ctrl + Shift + D` to float a frosted-glass definition card right at the cursor in milliseconds.
+2. **Lasting Mastery**: Open **Whims Studio** (`Ctrl + Shift + W` or click the tray icon) to explore curated editorial shelves, organize saved words into collections with personal notes, review them via SM-2 spaced-repetition flashcards, and export to Markdown, CSV, or Anki.
 
-## Target Audience
-Writers, readers, developers, students, and professionals who frequently need word definitions on Windows and want a fast, offline, and privacy-respecting tool.
-
-## Core Features
-- Global hotkey (`Ctrl + Shift + D`) working across all Windows apps.
-- Instant, unobtrusive Tkinter popup at the mouse cursor.
-- 100% offline functionality (downloads dictionary JSON once, uses local copy thereafter).
-- System tray integration for background execution.
-- Optional Windows startup execution.
-
-## Success Metrics
-- Starts up in <200ms when dictionary is present.
-- Uses ~0% CPU at idle.
-- Zero network requests after initial setup.
-- Popup renders instantly with proper wrapping and typography.
+## Core Pillars
+- **Offline-first hybrid dictionary**: Instant SQLite cache + curated literary lexicon + offline WordNet/Webster, optionally enriched asynchronously by Free Dictionary API & Datamuse and cached permanently.
+- **High-craft floating UI**: Windows 11 native Acrylic glass, rounded corners, smooth eased animations, multi-monitor work-area placement, and 4 live theme presets.
+- **Respect for privacy & focus**: Non-clobbering clipboard capture, ignored password-manager apps, Private Mode, zero telemetry, and sanitized logging.
