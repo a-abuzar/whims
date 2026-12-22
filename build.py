@@ -12,11 +12,9 @@ def build() -> None:
     assets_dir = root / "assets"
     icon_path = assets_dir / "whims.ico"
 
-    # Regenerate brand assets if missing
     if not icon_path.exists():
         subprocess.run([sys.executable, str(assets_dir / "generate_assets.py")], check=True)
 
-    add_data_sep = ";" if sys.platform == "win32" else ":"
     command = [
         "uv",
         "run",
@@ -24,22 +22,8 @@ def build() -> None:
         "-m",
         "PyInstaller",
         "--noconfirm",
-        "--onefile",
-        "--windowed",
         "--clean",
-        "--name",
-        "Whims",
-        "--paths",
-        "src",
-        "--icon",
-        str(icon_path),
-        "--add-data",
-        f"{assets_dir}{add_data_sep}assets",
-        "--collect-data",
-        "customtkinter",
-        "--hidden-import",
-        "pystray._win32",
-        "src/whims/main.py",
+        "Whims.spec",
     ]
 
     print("Building Whims.exe with PyInstaller...")
