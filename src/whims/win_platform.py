@@ -28,6 +28,11 @@ WCA_ACCENT_POLICY = 19
 ACCENT_ENABLE_BLURBEHIND = 3
 ACCENT_ENABLE_ACRYLICBLURBEHIND = 4
 
+GWL_EXSTYLE = -20
+WS_EX_TOOLWINDOW = 0x00000080
+WS_EX_NOACTIVATE = 0x08000000
+SW_SHOWNOACTIVATE = 4
+
 MONITOR_DEFAULTTONEAREST = 2
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 ERROR_ALREADY_EXISTS = 183
@@ -250,6 +255,25 @@ def apply_window_chrome(
                 set_wca(hwnd, ctypes.byref(data))
     except (OSError, AttributeError) as exc:
         log.debug(f"DWM styling skipped: {exc}")
+
+
+def set_no_activate(tk_window) -> None:
+    """Prevent a floating popup window from stealing keyboard focus from the active app."""
+    if sys.platform != "win32":
+        return
+    hwnd = get_hwnd(tk_window)
+    if not hwnd:
+        return
+    with contextlib.suppress(OSError, AttributeError):
+        user32 = ctypes.windll.user32
+        get_long = getattr(user32, "GetWindowLongPtrW", user32.GetWindowLongW)
+        set_long = getattr(user32, "SetWindowLongPtrW", user32.SetWindowLongW)
+        get_long.argtypes = [wt.HWND, ctypes.c_int]
+        get_long.restype = ctypes.c_ssize_t
+        set_long.argtypes = [wt.HWND, ctypes.c_int, ctypes.c_ssize_t]
+        set_long.restype = ctypes.c_ssize_t
+        style = get_long(hwnd, GWL_EXSTYLE)
+        set_long(hwnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
 
 
 def get_clipboard_sequence_number() -> int | None:
