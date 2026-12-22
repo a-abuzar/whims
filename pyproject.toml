@@ -1,7 +1,7 @@
 [project]
 name = "whims"
-version = "2.0.0"
-description = "An offline-first, curated Windows dictionary & vocabulary studio with an instant floaty lookup popup."
+version = "2.1.0"
+description = "Minimal, offline-first Windows dictionary with a compact liquid-glass lookup popup."
 readme = "README.md"
 authors = [
     { name = "Abuzar A", email = "abuzar040806@gmail.com" }

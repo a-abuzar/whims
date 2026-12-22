@@ -271,18 +271,18 @@ DEFAULT_IGNORED_APPS: list[str] = [
 class AppSettings:
     """Persistent user preferences for Whims."""
 
-    theme: str = "obsidian"  # obsidian | midnight | paper | sage
+    theme: str = "dark"  # dark | light
     popup_style: str = "acrylic"  # acrylic | translucent | solid
-    popup_opacity: float = 0.94
+    popup_opacity: float = 0.88
     font_scale: float = 1.0
-    auto_dismiss_seconds: int = 0  # 0 = stay open until click outside / Esc
+    auto_dismiss_seconds: int = 5  # 0 = stay open until click / Esc
     lookup_hotkey: str = "ctrl+shift+d"
     studio_hotkey: str = "ctrl+shift+w"
     online_enrichment: bool = True
     cache_audio: bool = True
     private_mode: bool = False
     start_minimized: bool = False
-    show_etymology_in_popup: bool = True
+    show_etymology_in_popup: bool = False
     ignored_apps: list[str] = field(default_factory=lambda: list(DEFAULT_IGNORED_APPS))
 
     def to_dict(self) -> dict[str, Any]:
@@ -304,9 +304,16 @@ class AppSettings:
                 return default
             return max(lo, min(hi, num))
 
-        theme = str(data.get("theme", "obsidian"))
-        if theme not in {"obsidian", "midnight", "paper", "sage"}:
-            theme = "obsidian"
+        raw_theme = str(data.get("theme", "dark")).strip().lower()
+        theme_map = {
+            "dark": "dark",
+            "light": "light",
+            "obsidian": "dark",
+            "midnight": "dark",
+            "sage": "dark",
+            "paper": "light",
+        }
+        theme = theme_map.get(raw_theme, "dark")
         style = str(data.get("popup_style", "acrylic"))
         if style not in {"acrylic", "translucent", "solid"}:
             style = "acrylic"
@@ -317,9 +324,9 @@ class AppSettings:
         return cls(
             theme=theme,
             popup_style=style,
-            popup_opacity=_clamp_float(data.get("popup_opacity", 0.94), 0.72, 1.0, 0.94),
+            popup_opacity=_clamp_float(data.get("popup_opacity", 0.88), 0.72, 1.0, 0.88),
             font_scale=_clamp_float(data.get("font_scale", 1.0), 0.85, 1.35, 1.0),
-            auto_dismiss_seconds=_clamp_int(data.get("auto_dismiss_seconds", 0), 0, 60, 0),
+            auto_dismiss_seconds=_clamp_int(data.get("auto_dismiss_seconds", 5), 0, 60, 5),
             lookup_hotkey=str(data.get("lookup_hotkey", "ctrl+shift+d")).strip().lower()
             or "ctrl+shift+d",
             studio_hotkey=str(data.get("studio_hotkey", "ctrl+shift+w")).strip().lower()
@@ -328,6 +335,6 @@ class AppSettings:
             cache_audio=bool(data.get("cache_audio", True)),
             private_mode=bool(data.get("private_mode", False)),
             start_minimized=bool(data.get("start_minimized", False)),
-            show_etymology_in_popup=bool(data.get("show_etymology_in_popup", True)),
+            show_etymology_in_popup=bool(data.get("show_etymology_in_popup", False)),
             ignored_apps=[str(a).strip().lower() for a in ignored if str(a).strip()],
         )

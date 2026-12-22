@@ -1,12 +1,11 @@
-"""Programmatic vector-quality brand logo and tray icon generator for Whims."""
+"""Monochrome black-and-white logo and tray icon renderer for Whims."""
 
 from __future__ import annotations
 
-import math
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 
 def _cubic_bezier(
@@ -26,80 +25,6 @@ def _cubic_bezier(
     return pts
 
 
-def _lerp_color(
-    c1: tuple[int, int, int],
-    c2: tuple[int, int, int],
-    t: float,
-) -> tuple[int, int, int]:
-    t = max(0.0, min(1.0, t))
-    return (
-        int(c1[0] + (c2[0] - c1[0]) * t),
-        int(c1[1] + (c2[1] - c1[1]) * t),
-        int(c1[2] + (c2[2] - c1[2]) * t),
-    )
-
-
-def _create_gradient_bg(size: int) -> Image.Image:
-    """Create a rich diagonal obsidian-indigo-teal gradient canvas."""
-    small = max(64, size // 4)
-    img = Image.new("RGBA", (small, small))
-    px = img.load()
-    c_tl = (20, 22, 42)
-    c_mid = (36, 30, 74)
-    c_br = (17, 46, 72)
-    for y in range(small):
-        ny = y / (small - 1)
-        for x in range(small):
-            nx = x / (small - 1)
-            t = 0.55 * nx + 0.45 * ny
-            base = (
-                _lerp_color(c_tl, c_mid, t * 2.0)
-                if t < 0.5
-                else _lerp_color(c_mid, c_br, (t - 0.5) * 2.0)
-            )
-            # Soft luminous iris aura near upper center
-            dx = nx - 0.52
-            dy = ny - 0.24
-            dist = math.sqrt(dx * dx + dy * dy)
-            glow = max(0.0, 1.0 - dist / 0.58) ** 2.2
-            r = min(255, int(base[0] + 92 * glow))
-            g = min(255, int(base[1] + 66 * glow))
-            b = min(255, int(base[2] + 158 * glow))
-
-            # Subtle cyan float highlight lower right
-            dx2 = nx - 0.78
-            dy2 = ny - 0.78
-            dist2 = math.sqrt(dx2 * dx2 + dy2 * dy2)
-            glow2 = max(0.0, 1.0 - dist2 / 0.52) ** 2.5
-            r = min(255, int(r + 20 * glow2))
-            g = min(255, int(g + 92 * glow2))
-            b = min(255, int(b + 110 * glow2))
-            px[x, y] = (r, g, b, 255)
-    return img.resize((size, size), Image.Resampling.BICUBIC)
-
-
-def _create_mark_gradient(size: int) -> Image.Image:
-    """Create a luminous lavender -> iris -> cyan horizontal gradient."""
-    small = max(64, size // 4)
-    img = Image.new("RGBA", (small, small))
-    px = img.load()
-    c_left = (255, 255, 255)
-    c_mid = (196, 181, 253)  # soft lavender-iris
-    c_right = (103, 232, 249)  # luminous sky-cyan
-    for y in range(small):
-        ny = y / (small - 1)
-        for x in range(small):
-            nx = x / (small - 1)
-            t = 0.75 * nx + 0.25 * ny
-            col = (
-                _lerp_color(c_left, c_mid, t * 2.0)
-                if t < 0.5
-                else _lerp_color(c_mid, c_right, (t - 0.5) * 2.0)
-            )
-            px[x, y] = (*col, 255)
-    return img.resize((size, size), Image.Resampling.BICUBIC)
-
-
 def _draw_thick_polyline(
     draw: ImageDraw.ImageDraw,
     pts: list[tuple[float, float]],
@@ -113,157 +38,71 @@ def _draw_thick_polyline(
         draw.ellipse((x - r, y - r, x + r, y + r), fill=color)
 
 
-def _draw_four_point_star(
-    draw: ImageDraw.ImageDraw,
-    cx: float,
-    cy: float,
-    outer_r: float,
-    inner_r: float,
-    color: tuple[int, int, int, int],
-) -> None:
-    """Draw a smooth concave 4-point sparkle star."""
-    pts: list[tuple[float, float]] = []
-    tips = [
-        (cx, cy - outer_r),
-        (cx + outer_r, cy),
-        (cx, cy + outer_r),
-        (cx - outer_r, cy),
-    ]
-    c_dist = inner_r * 0.42
-    controls = [
-        (cx + c_dist, cy - c_dist),
-        (cx + c_dist, cy + c_dist),
-        (cx - c_dist, cy + c_dist),
-        (cx - c_dist, cy - c_dist),
-    ]
-    for i in range(4):
-        p0 = tips[i]
-        ctrl = controls[i]
-        p2 = tips[(i + 1) % 4]
-        steps = 16
-        for s in range(steps):
-            t = s / steps
-            mt = 1.0 - t
-            x = mt * mt * p0[0] + 2 * mt * t * ctrl[0] + t * t * p2[0]
-            y = mt * mt * p0[1] + 2 * mt * t * ctrl[1] + t * t * p2[1]
-            pts.append((x, y))
-    draw.polygon(pts, fill=color)
-
-
-def _w_glyph_paths(canvas: float) -> tuple[list[tuple[float, float]], list[tuple[float, float]], tuple[float, float, float]]:
-    """Build the sculpted open-book / flowing-ribbon 'W' glyph in normalized space."""
+def _w_glyph_paths(canvas: float) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    """Minimal geometric 'W' monogram strokes in normalized canvas space."""
     s = canvas / 100.0
-    left_wing = (
-        _cubic_bezier((19.5 * s, 31.5 * s), (23 * s, 47 * s), (28.5 * s, 73 * s), (36 * s, 73.5 * s), 48)
-        + _cubic_bezier((36 * s, 73.5 * s), (42.5 * s, 74 * s), (45.2 * s, 53 * s), (50 * s, 44.5 * s), 36)
+    left = _cubic_bezier((20 * s, 30 * s), (24 * s, 50 * s), (29 * s, 72 * s), (35.5 * s, 72 * s), 44) + _cubic_bezier(
+        (35.5 * s, 72 * s), (41.5 * s, 72 * s), (45 * s, 50 * s), (50 * s, 40 * s), 36
     )
-    right_wing = (
-        _cubic_bezier((50 * s, 44.5 * s), (54.8 * s, 53 * s), (57.5 * s, 74 * s), (64 * s, 73.5 * s), 36)
-        + _cubic_bezier((64 * s, 73.5 * s), (71.5 * s, 73 * s), (77 * s, 47 * s), (80.5 * s, 31.5 * s), 48)
+    right = _cubic_bezier((50 * s, 40 * s), (55 * s, 50 * s), (58.5 * s, 72 * s), (64.5 * s, 72 * s), 36) + _cubic_bezier(
+        (64.5 * s, 72 * s), (71 * s, 72 * s), (76 * s, 50 * s), (80 * s, 30 * s), 44
     )
-    spark = (50 * s, 25.0 * s, 8.2 * s)
-    return left_wing, right_wing, spark
+    return left, right
 
 
 def render_app_icon(size: int = 256) -> Image.Image:
-    """Render the full-color rounded-squircle Whims app icon with 2x supersampling."""
+    """Render a minimal monochrome black-and-white glass squircle Whims icon."""
     ss = min(1024, max(256, size * 2))
     margin = int(ss * 0.04)
-    radius = int(ss * 0.245)
+    radius = int(ss * 0.24)
 
-    # Smooth rounded squircle mask
-    mask = Image.new("L", (ss, ss), 0)
-    mdraw = ImageDraw.Draw(mask)
-    mdraw.rounded_rectangle((margin, margin, ss - margin, ss - margin), radius=radius, fill=255)
-
-    # Background gradient clipped to squircle
-    bg = _create_gradient_bg(ss)
     icon = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    icon.paste(bg, (0, 0), mask)
+    draw = ImageDraw.Draw(icon)
 
-    # Delicate inner top-lit rim highlight
-    rim = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    rdraw = ImageDraw.Draw(rim)
-    stroke_w = max(2, int(ss * 0.008))
-    rdraw.rounded_rectangle(
-        (margin + stroke_w, margin + stroke_w, ss - margin - stroke_w, ss - margin - stroke_w),
-        radius=max(1, radius - stroke_w),
-        outline=(255, 255, 255, 38),
-        width=stroke_w,
+    # Clean flat matte obsidian rounded square with hairline frosted border
+    draw.rounded_rectangle(
+        (margin, margin, ss - margin, ss - margin),
+        radius=radius,
+        fill=(15, 15, 17, 255),
+        outline=(255, 255, 255, 42),
+        width=max(2, int(ss * 0.012)),
     )
-    icon = Image.alpha_composite(icon, rim)
 
-    # Sculpted 'W' mask + spark
-    left_wing, right_wing, (sx, sy, sr) = _w_glyph_paths(float(ss))
-    glyph_w = ss * 0.082
-    glyph_rgba = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    grdraw = ImageDraw.Draw(glyph_rgba)
-    _draw_thick_polyline(grdraw, left_wing, glyph_w, (255, 255, 255, 255))
-    _draw_thick_polyline(grdraw, right_wing, glyph_w, (255, 255, 255, 255))
-    _draw_four_point_star(grdraw, sx, sy, sr, sr * 0.42, (255, 255, 255, 255))
-    alpha_mask = glyph_rgba.split()[3]
+    # Pure crisp white W monogram — zero gradients, zero sparkles
+    left, right = _w_glyph_paths(float(ss))
+    stroke_w = ss * 0.095
+    fg = (248, 248, 250, 255)
+    _draw_thick_polyline(draw, left, stroke_w, fg)
+    _draw_thick_polyline(draw, right, stroke_w, fg)
 
-    # Ambient bloom behind the W glyph
-    glow_layer = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    glow_color = Image.new("RGBA", (ss, ss), (167, 139, 250, 145))
-    glow_layer.paste(glow_color, (0, 0), alpha_mask)
-    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=ss * 0.048))
-    icon = Image.alpha_composite(icon, glow_layer)
-
-    # Subtle bottom-offset shadow for floating depth
-    shadow_layer = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    shadow_fill = Image.new("RGBA", (ss, ss), (6, 8, 18, 128))
-    shadow_layer.paste(shadow_fill, (0, int(ss * 0.022)), alpha_mask)
-    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=ss * 0.022))
-    icon = Image.alpha_composite(icon, shadow_layer)
-
-    # Gradient-filled crisp W glyph
-    mark_grad = _create_mark_gradient(ss)
-    icon.paste(mark_grad, (0, 0), alpha_mask)
-
-    # Re-clip cleanly to squircle edges
-    final = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    final.paste(icon, (0, 0), mask)
-
-    if final.size != (size, size):
-        final = final.resize((size, size), Image.Resampling.LANCZOS)
-    return final
+    if icon.size != (size, size):
+        icon = icon.resize((size, size), Image.Resampling.LANCZOS)
+    return icon
 
 
 @lru_cache(maxsize=8)
 def render_tray_icon(size: int = 64, dark_taskbar: bool = True) -> Image.Image:
-    """Render a crisp, high-legibility tray icon (badge for dark or light taskbar)."""
-    if size >= 24:
-        return render_app_icon(size)
-    # Ultra-crisp monochrome fallback for tiny 16px slots if requested directly
-    ss = 128
-    img = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    fg = (245, 243, 255, 255) if dark_taskbar else (26, 24, 52, 255)
-    left_wing, right_wing, (sx, sy, sr) = _w_glyph_paths(float(ss))
-    _draw_thick_polyline(draw, left_wing, ss * 0.125, fg)
-    _draw_thick_polyline(draw, right_wing, ss * 0.125, fg)
-    _draw_four_point_star(draw, sx, sy, sr * 1.15, sr * 0.4, fg)
-    return img.resize((size, size), Image.Resampling.LANCZOS)
+    """Render a crisp monochrome W tray icon matched to the Windows taskbar theme."""
+    fg = (248, 248, 250, 255) if dark_taskbar else (18, 18, 20, 255)
+    return render_monochrome_mark(size=size, color=fg)
 
 
 def render_monochrome_mark(
     size: int = 64,
-    color: tuple[int, int, int, int] = (245, 243, 255, 255),
+    color: tuple[int, int, int, int] = (248, 248, 250, 255),
 ) -> Image.Image:
-    """Render the bare W+sparkle monogram on a transparent canvas."""
+    """Render the bare geometric W monogram on a transparent canvas."""
     ss = max(128, size * 4)
     img = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    left_wing, right_wing, (sx, sy, sr) = _w_glyph_paths(float(ss))
-    _draw_thick_polyline(draw, left_wing, ss * 0.11, color)
-    _draw_thick_polyline(draw, right_wing, ss * 0.11, color)
-    _draw_four_point_star(draw, sx, sy, sr * 1.08, sr * 0.36, color)
+    left, right = _w_glyph_paths(float(ss))
+    _draw_thick_polyline(draw, left, ss * 0.12, color)
+    _draw_thick_polyline(draw, right, ss * 0.12, color)
     return img.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def save_icon_bundle(output_dir: Path) -> dict[str, Path]:
-    """Export multi-resolution ICO, PNG marks, and tray icons into output_dir."""
+    """Export multi-resolution ICO, PNG mark, and tray icons into output_dir."""
     output_dir.mkdir(parents=True, exist_ok=True)
     mark_512 = render_app_icon(512)
     mark_path = output_dir / "whims_mark.png"
@@ -274,10 +113,10 @@ def save_icon_bundle(output_dir: Path) -> dict[str, Path]:
     mark_512.save(ico_path, format="ICO", sizes=ico_sizes)
 
     tray_dark_path = output_dir / "tray_dark.png"
-    render_monochrome_mark(64, (245, 243, 255, 255)).save(tray_dark_path, format="PNG")
+    render_monochrome_mark(64, (248, 248, 250, 255)).save(tray_dark_path, format="PNG")
 
     tray_light_path = output_dir / "tray_light.png"
-    render_monochrome_mark(64, (24, 24, 48, 255)).save(tray_light_path, format="PNG")
+    render_monochrome_mark(64, (18, 18, 20, 255)).save(tray_light_path, format="PNG")
 
     return {
         "mark": mark_path,

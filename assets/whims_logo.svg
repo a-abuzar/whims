@@ -1,39 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Whims logo">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#14162A"/>
-      <stop offset="50%" stop-color="#241E4A"/>
-      <stop offset="100%" stop-color="#112E48"/>
-    </linearGradient>
-    <radialGradient id="irisGlow" cx="52%" cy="22%" r="58%">
-      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="cyanGlow" cx="80%" cy="82%" r="52%">
-      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="markGrad" x1="18%" y1="25%" x2="84%" y2="75%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="52%" stop-color="#C4B5FD"/>
-      <stop offset="100%" stop-color="#67E8F9"/>
-    </linearGradient>
-    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-  <rect x="10" y="10" width="236" height="236" rx="58" fill="url(#bg)"/>
-  <rect x="10" y="10" width="236" height="236" rx="58" fill="url(#irisGlow)"/>
-  <rect x="10" y="10" width="236" height="236" rx="58" fill="url(#cyanGlow)"/>
-  <rect x="13" y="13" width="230" height="230" rx="55" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2.5"/>
-  <g filter="url(#softGlow)" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M50.0 80.6 C58.9 120.3 73.0 186.9 92.2 188.2 C108.8 189.4 115.7 135.7 128 113.9 C140.3 135.7 147.2 189.4 163.8 188.2 C183.0 186.9 197.1 120.3 206.0 80.6"
-          fill="none" stroke="url(#markGrad)" stroke-width="20.5"/>
-    <path d="M128 43 Q131.5 60.5 149 64 Q131.5 67.5 128 85 Q124.5 67.5 107 64 Q124.5 60.5 128 43 Z"
-          fill="url(#markGrad)"/>
-  </g>
+  <rect x="10" y="10" width="236" height="236" rx="58" fill="#0F0F11" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3"/>
+  <path d="M51.2 76.8 C61.4 128 74.2 184.3 90.9 184.3 C106.2 184.3 115.2 128 128 102.4 C140.8 128 149.8 184.3 165.1 184.3 C181.8 184.3 194.6 128 204.8 76.8"
+        fill="none" stroke="#F8F8FA" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
