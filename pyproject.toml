@@ -1,7 +1,7 @@
 [project]
 name = "whims"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.0.0"
+description = "An offline-first, curated Windows dictionary & vocabulary studio with an instant floaty lookup popup."
 readme = "README.md"
 authors = [
     { name = "Abuzar A", email = "abuzar040806@gmail.com" }
@@ -30,3 +30,15 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.16.2",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

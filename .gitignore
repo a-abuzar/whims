@@ -1,5 +1,28 @@
+# Python
 .venv/
 *.pyc
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+*.egg-info/
+
+# Build artifacts (publish binaries via GitHub Releases)
+build/
+dist/
+
+# Runtime / user data
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local agent metadata
+.agents/
+skills-lock.json
