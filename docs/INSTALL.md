@@ -3,18 +3,18 @@
 No Python or developer tools are needed to install Whims on Windows.
 
 ## Recommended: Windows Setup Installer
-1. Download **`Whims-Setup-v2.0.0.exe`** from [GitHub Releases](https://github.com/a-abuzar/whims/releases/latest).
+1. Download **`Whims-Setup-v2.1.0.exe`** from [GitHub Releases](https://github.com/a-abuzar/whims/releases/latest).
 2. Double-click the installer (if SmartScreen appears, choose **More info → Run anyway**).
 3. Complete the quick per-user setup (no administrator prompt required).
    - Optional checkboxes let you add a **Desktop shortcut** and **Launch minimized when Windows starts**.
-4. Whims launches **Whims Studio** and adds the **W** icon to your system tray.
+4. Whims launches cleanly and adds the **W** icon to your system tray.
 
 ## Alternative: Portable Edition
-- Download **`Whims-v2.0.0-portable-x64.exe`** (single file) or **`Whims-v2.0.0-windows-x64.zip`**.
+- Download **`Whims-v2.1.0-portable-x64.exe`** (single file) or **`Whims-v2.1.0-windows-x64.zip`**.
 - Place it in any folder and double-click `Whims.exe`.
 - Verify integrity anytime using **`SHA256SUMS.txt`** from the release page:
   ```powershell
-  Get-FileHash .\Whims-Setup-v2.0.0.exe -Algorithm SHA256
+  Get-FileHash .\Whims-Setup-v2.1.0.exe -Algorithm SHA256
   ```
 
 ## Uninstallation

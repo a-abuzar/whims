@@ -133,14 +133,18 @@ def test_settings_clamping_and_persistence(store):
             "online_enrichment": False,
         }
     )
-    assert s.theme == "obsidian"
+    assert s.theme == "dark"
     assert s.popup_opacity == 0.72
     assert s.font_scale == 1.35
     assert s.auto_dismiss_seconds == 0
     assert not s.online_enrichment
 
-    s.theme = "sage"
+    # Legacy v2.0 theme names migrate cleanly to monochrome dark/light
+    assert AppSettings.from_dict({"theme": "obsidian"}).theme == "dark"
+    assert AppSettings.from_dict({"theme": "paper"}).theme == "light"
+
+    s.theme = "light"
     store.save_settings(s)
     reloaded = store.load_settings()
-    assert reloaded.theme == "sage"
+    assert reloaded.theme == "light"
     assert not reloaded.online_enrichment
