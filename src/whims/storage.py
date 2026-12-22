@@ -271,7 +271,7 @@ class WhimsStore:
                     SELECT id, word, summary, part_of_speech, source_app, lookup_count, looked_up_at
                     FROM history
                     WHERE word_key LIKE ? ESCAPE '\\' OR lower(summary) LIKE ? ESCAPE '\\'
-                    ORDER BY looked_up_at DESC
+                    ORDER BY looked_up_at DESC, id DESC
                     LIMIT ?
                     """,
                     (f"%{escaped}%", f"%{escaped}%", limit),
@@ -281,7 +281,7 @@ class WhimsStore:
                     """
                     SELECT id, word, summary, part_of_speech, source_app, lookup_count, looked_up_at
                     FROM history
-                    ORDER BY looked_up_at DESC
+                    ORDER BY looked_up_at DESC, id DESC
                     LIMIT ?
                     """,
                     (limit,),

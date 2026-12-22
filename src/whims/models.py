@@ -9,8 +9,8 @@ from typing import Any
 
 
 def utc_now_iso() -> str:
-    """Return the current UTC timestamp in ISO 8601 format."""
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    """Return the current UTC timestamp in ISO 8601 format with microsecond precision."""
+    return datetime.now(UTC).isoformat(timespec="microseconds")
 
 
 @dataclass(slots=True)
